@@ -33,7 +33,7 @@ push は先生が GitHub Desktop で行う(push するとすぐ生徒の画面�
 - テスト: このフォルダで node shindan/tests/3A-gakunenmatsu.test.js(NG 0 を確かめる)。データか common を変えたら必ず実行する。
 - 仕様は shindan/自己診断_数学A学年末_仕様.md。型B・G・H の数値の条件は 2026-12-21 に広げた(B: g 2〜9・m, n 2〜6・最小公倍数 120 以下、G: 素数は 2〜19・n 3000 以下、H: a 2〜7・b 2〜9)。
 - 数学Ⅰ・Ⅱの学年末を足すときは、データファイルとテストを1組ずつ足す。common を変えたら、全科目のテストを実行する。
-- ポータル(quiz-portal)へのカードは、まだ足していない。
+- ポータル(quiz-portal)には、3年の「テスト対策」にカード「学年末対策 自己診断」がある(2026-12-21 追加。quiz-portal/index.html の APPS。`e: "学年末"`・`b: "2026-fuyu"` で、冬休みが始まると出る)。ファイル名を変えるとリンクが切れる。
 
 ## 注意
 - 数学Ⅱ・数学Aの build.js は、数学Ⅰの公開版(suu1/06_2gakki_kimatsu_slide.html)から
