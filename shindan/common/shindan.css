@@ -41,6 +41,9 @@ h2{font-size:17px;margin:18px 0 8px}
 .okbox{background:#ecfdf5;color:#047857;padding:12px;border-radius:13px;font-weight:800}
 .others{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .others button{border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:8px;text-align:left;font-size:13px;font-weight:700}
+.clear{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#047857;color:#fff;font-size:11px;font-weight:900;vertical-align:middle}
+.clear.old{background:#fff;color:#b45309;border:1px solid #f59e0b}   /* 前回クリア(新しい診断で×が付いた) */
+.others .clear{margin-left:4px;font-size:10px;padding:1px 6px}
 .reset{margin-top:18px;width:100%;border:2px solid #fecdd3;background:#fff;color:#be123c;border-radius:13px;min-height:44px;font-weight:800}
 
 /* 類題 */
@@ -72,6 +75,14 @@ h2{font-size:17px;margin:18px 0 8px}
 .kai .katex{font-size:1.08em}
 .ansline{margin-top:8px!important;padding-top:6px!important;border-top:1px dashed #cbd5e1;font-weight:800;color:#be123c}
 .qfoot{display:flex;justify-content:space-between;margin-top:8px}
+.feedback small{display:block;font-size:12px;font-weight:700;margin-top:2px}
+/* 1回分(3問)のおわり */
+.rlist{display:grid;gap:6px;margin:10px 0}
+.rlist div{padding:10px 14px;border-radius:12px;font-weight:900;font-size:17px}
+.rlist .hint{background:#fffbeb;color:#b45309}
+.rlist small{font-size:12px;font-weight:700;margin-left:6px}
+.tbtn2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;align-items:center}
+.tbtn2 .sbtn,.tbtn2 .sub{text-align:center;margin:0;min-height:44px}
 @media(max-width:430px){main{padding:10px}.card{padding:14px}.cells{grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}}
 @media (orientation:landscape) and (min-width:700px){
   main{max-width:1180px}

@@ -23,11 +23,23 @@
 
   // ===== 記録 =====
   function load() {
-    try { const o = JSON.parse(localStorage.getItem(D.storageKey) || '{}'); return { marks: o.marks || {}, practice: o.practice || {} }; }
-    catch (e) { return { marks: {}, practice: {} }; }
+    try { const o = JSON.parse(localStorage.getItem(D.storageKey) || '{}'); return { marks: o.marks || {}, practice: o.practice || {}, recent: o.recent || {}, diag: o.diag || 0 }; }
+    catch (e) { return { marks: {}, practice: {}, recent: {}, diag: 0 }; }
   }
   let S = load();
-  function save() { try { localStorage.setItem(D.storageKey, JSON.stringify({ v: 1, marks: S.marks, practice: S.practice, t: Date.now() })); } catch (e) { /* 保存できない端末でも動く */ } }
+  // practice[型] = { ok, hint, ng, clear, clearDiag }
+  //   ok:ヒントなしで正解 / hint:ヒントで正解 / ng:解き方を見た / clear:3問ともヒントなしで正解した回がある / clearDiag:クリアしたときの診断の回(diag)
+  // diag:「もう一度診断する」を押した回数。recent[型] = 最近出した問題(同じ問題を続けて出さないため)
+  function save() { try { localStorage.setItem(D.storageKey, JSON.stringify({ v: 1, marks: S.marks, practice: S.practice, recent: S.recent, diag: S.diag, t: Date.now() })); } catch (e) { /* 保存できない端末でも動く */ } }
+  // 類題クリアの印。クリアのあとの新しい診断でその型に×が付いたら「前回クリア」
+  function badge(t, label) {
+    const p = S.practice[t];
+    if (!p || !p.clear) return '';
+    if ((p.clearDiag || 0) < S.diag && stat(t).x > 0) return '<span class="clear old">前回クリア</span>';
+    return `<span class="clear">${label}</span>`;
+  }
+  const ROUND = D.roundSize || 3;   // 類題は1回 3問
+  const RECENT = 10;                // 最近出した 10問は出さない
 
   const slideUrl = id => D.slideBase + D.slideFile + '#' + T[id].slide;
 
@@ -45,14 +57,14 @@
     '<div class="keys" id="keys"></div><div id="feedback"></div>' +
     '<button class="action" id="action" disabled>答え合わせ</button>' +
     '<div class="qfoot"><button class="link" id="hintBtn">ヒントを見る</button><a class="link" id="slide" target="_blank" rel="noopener">解き方スライド</a></div>' +
-    '</section>';
+    '</section><section id="done" class="card hide"></section>';
   document.body.appendChild(main);
 
   let view = 'home';
   function show(v) {
     view = v;
-    ['home', 'result', 'quiz'].forEach(k => $('#' + k).classList.toggle('hide', k !== v));
-    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v || (v === 'quiz' && b.dataset.v === 'result')));
+    ['home', 'result', 'quiz', 'done'].forEach(k => $('#' + k).classList.toggle('hide', k !== v));
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v || ((v === 'quiz' || v === 'done') && b.dataset.v === 'result')));
     if (v === 'home') drawHome();
     if (v === 'result') drawResult();
     window.scrollTo(0, 0);
@@ -107,27 +119,42 @@
       ord.forEach((t, i) => {
         const s = stat(t), pr = S.practice[t], back = T[t].prereq.filter(p => ord.includes(p));
         h += `<div class="type${i === 0 ? ' first' : ''}">` + (i === 0 ? '<div class="first-tag">まずここから</div>' : '') +
-          `<div class="tname"><b>${t}</b> ${esc(T[t].name)}</div>` +
-          `<div class="tinfo">× ${s.x} 問(${esc(s.where.join('、'))})` + (pr ? `　類題 ○${pr.ok} ×${pr.ng}` : '') + '</div>' +
+          `<div class="tname"><b>${t}</b> ${esc(T[t].name)}${badge(t, '類題クリア')}</div>` +
+          `<div class="tinfo">× ${s.x} 問(${esc(s.where.join('、'))})` + (pr ? `　類題 ○${pr.ok}　ヒントで正解${pr.hint || 0}　×${pr.ng}` : '') + '</div>' +
           (back.length ? `<div class="tinfo">先に ${back.map(p => `<b>${p}</b> ${esc(T[p].name)}`).join('・')} を復習しよう</div>` : '') +
           `<div class="tbtn"><button class="action" data-t="${t}">類題をとく</button><a class="sbtn" href="${esc(slideUrl(t))}" target="_blank" rel="noopener">解き方スライド</a></div></div>`;
       });
     } else if (!blank) h += '<p class="okbox">全部 ○ です。よくできました!</p>';
     const good = IDS.filter(t => { const s = stat(t); return s.n && s.o === s.n; });
     if (good.length) h += '<h2>できている型</h2><p class="note">' + good.map(t => `${t} ${esc(T[t].name)}`).join('<br>') + '</p>';
-    h += '<h2>ほかの型の類題</h2><div class="others">' + IDS.map(t => `<button data-t="${t}">${t} ${esc(T[t].name)}</button>`).join('') + '</div>';
+    h += `<h2>ほかの型の類題</h2><p class="note">類題は1回 ${ROUND} 問。${ROUND} 問ともヒントなしで正解すると「類題クリア」。</p><div class="others">` +
+      IDS.map(t => `<button data-t="${t}">${t} ${esc(T[t].name)} ${badge(t, 'クリア')}</button>`).join('') + '</div>';
     h += '<button class="reset" id="reset">もう一度診断する(印をすべて消す)</button>';
     $('#result').innerHTML = h;
     $('#result').querySelectorAll('[data-t]').forEach(b => (b.onclick = () => startQuiz(b.dataset.t)));
-    $('#reset').onclick = () => { if (confirm('マスの印をすべて消します。よいですか?(類題の記録は残ります)')) { S.marks = {}; save(); show('home'); } };
+    $('#reset').onclick = () => { if (confirm('マスの印をすべて消します。よいですか?(類題の記録と「類題クリア」の印は残ります)')) { S.marks = {}; S.diag++; save(); show('home'); } };
   }
 
   // ===== 類題 =====
   let P = null, vals = {}, fields = [], active = null, level = 0, done = false, sel = [];
-  function startQuiz(t) {
-    P = D.make(t);
+  let round = null;   // 1回分(ROUND 問)の記録 { t, res: [{ ok, how }] }
+  // 最近出した問題(型ごとに RECENT 問)とちがう問題を作る
+  function pickNew(t) {
+    const rec = S.recent[t] || [];
+    let p, k;
+    for (let i = 0; i < 60; i++) {
+      p = D.make(t); k = JSON.stringify(p.data);
+      if (!rec.includes(k) || (i >= 40 && k !== rec[rec.length - 1])) break;   // 40回でも見つからなければ、直前の問題とちがえばよい
+    }
+    S.recent[t] = [...rec.filter(x => x !== k), k].slice(-RECENT); save();
+    return p;
+  }
+  function startQuiz(t) { round = { t, res: [] }; nextProblem(); }
+  function nextProblem() {
+    const t = round.t;
+    P = pickNew(t);
     vals = {}; fields = []; active = null; level = 0; done = false; sel = [];
-    $('#qtag').textContent = `${t}　${T[t].name}`;
+    $('#qtag').textContent = `${t}　${T[t].name}　${round.res.length + 1} / ${ROUND} 問目`;
     $('#slide').href = slideUrl(t);
     $('#question').innerHTML = `<div class="mixed">${mixed(P.text)}</div>` + (P.note ? `<div class="instruction mixed">${mixed(P.note)}</div>` : '');
     $('#reveal').innerHTML = P.reveal ? `<button class="sub" id="revealBtn">${esc(P.reveal.label)}</button><div class="kai hide" id="revealBox">${lines(P.reveal.lines)}</div>` : '';
@@ -165,7 +192,7 @@
   function ready() { return P.choices ? sel.length > 0 : fields.every(f => Number.isInteger(num(vals[f]))); }
   function update() {
     drawFields();
-    $('#action').textContent = done ? '次の類題' : '答え合わせ';
+    $('#action').textContent = !done ? '答え合わせ' : round.res.length < ROUND ? '次の問題' : `${ROUND} 問の結果を見る`;
     $('#action').disabled = !done && !ready();
     $('#hintBtn').classList.toggle('hide', done || level >= 2);
   }
@@ -197,7 +224,7 @@
   // まちがえたら ヒント1 → ヒント2 → 解き方 の順に出す
   function feedback(kind) {
     let h = '';
-    if (kind === 'ok') h += '<div class="feedback ok">○ 正解!</div>';
+    if (kind === 'ok') h += '<div class="feedback ok">○ 正解!' + (level ? '<small>(ヒントを見たので、類題クリアには数えません)</small>' : '') + '</div>';
     if (kind === 'ng') h += '<div class="feedback ng">× ちがいます。' + (level < 3 ? 'ヒントを見て、もう一度。' : '') + '</div>';
     if (level >= 1 && level < 3) h += `<div class="kai"><b>ヒント1</b>${lines(P.hint1)}</div>`;
     if (level >= 2 && level < 3) h += `<div class="kai"><b>ヒント2</b>${lines(P.hint2)}</div>`;
@@ -206,19 +233,42 @@
     $('#feedback').innerHTML = h;
     if (kind === 'ok') $('#solBtn').onclick = () => { $('#sol').classList.remove('hide'); $('#solBtn').remove(); };
   }
-  function record(ok) { const r = S.practice[P.type] || { ok: 0, ng: 0 }; r[ok ? 'ok' : 'ng']++; S.practice[P.type] = r; save(); }
+  // 1問ごとの記録。ヒントなしで正解したときだけ ○
+  // kind:'ok' ヒントなしで正解 / 'hint' ヒントで正解 / 'ng' 解き方を見た。類題クリアに数えるのは 'ok' だけ
+  function record(kind) {
+    const r = S.practice[P.type] || { ok: 0, ng: 0 }; r[kind] = (r[kind] || 0) + 1; S.practice[P.type] = r; save();
+    round.res.push(kind);
+  }
   $('#action').onclick = () => {
-    if (done) { startQuiz(P.type); return; }
+    if (done) { if (round.res.length < ROUND) nextProblem(); else roundEnd(); return; }
     const v = P.choices ? { sel } : Object.fromEntries(fields.map(f => [f, num(vals[f])]));
     if (D.types[P.type].judge(P, v)) {
-      done = true; record(level === 0); feedback('ok');   // ヒントなしで正解したときだけ ○ と数える
+      done = true; record(level ? 'hint' : 'ok'); feedback('ok');
     } else {
       level++;
-      if (level >= 3) { done = true; record(false); }
+      if (level >= 3) { done = true; record('ng'); }
       feedback('ng');
     }
     update();
   };
+
+  // 1回分(ROUND 問)の終わり。全部ヒントなしで正解なら「類題クリア」
+  function roundEnd() {
+    const t = round.t, all = round.res.filter(k => k === 'ok').length === ROUND;
+    if (all) { S.practice[t].clear = true; S.practice[t].clearDiag = S.diag; save(); }
+    const MARK = { ok: '○', hint: 'ヒントで正解', ng: '×<small>(解き方を見た)</small>' };
+    $('#done').innerHTML =
+      `<span class="tag">${t}　${esc(T[t].name)}</span>` +
+      `<h2>類題 ${ROUND} 問 おわり!</h2>` +
+      '<div class="rlist">' + round.res.map((k, i) => `<div class="${k}">${i + 1} 問目　${MARK[k]}</div>`).join('') + '</div>' +
+      (all ? '<p class="okbox">全問ヒントなしで正解! 「類題クリア」です。</p>'
+        : `<p class="note">${ROUND} 問ともヒントなしで正解すると「類題クリア」。解き方スライドで確かめてから、もう1回やってみよう。</p>`) +
+      `<button class="action" id="again">もう1回(${ROUND} 問)</button>` +
+      `<div class="tbtn2"><a class="sbtn" href="${esc(slideUrl(t))}" target="_blank" rel="noopener">解き方スライド</a><button class="sub" id="toRes">結果にもどる</button></div>`;
+    $('#again').onclick = () => startQuiz(t);
+    $('#toRes').onclick = () => show('result');
+    show('done');
+  }
   $('#hintBtn').onclick = () => { if (done || level >= 2) return; level++; feedback('hint'); update(); };
 
   show('home');
