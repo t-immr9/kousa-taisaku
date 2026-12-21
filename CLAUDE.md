@@ -10,6 +10,14 @@ push は先生が GitHub Desktop で行う(push するとすぐ生徒の画面�
 | 数学Ⅱ | suu2/06_2gakki_kimatsu_slide.html | Documents\kousa-slides\suu2\ | `npm run check` → 出力確認.html を先生が確認してから suu2/ にコピー |
 | 数学A | suuA/06_2gakki_kimatsu_slide.html | Documents\kousa-slides\suuA\ | `npm run build`(公開ファイルを直接上書き) |
 
+## 解き方スライド(学年末)
+| 科目 | 公開ファイル | 元ファイル | 組み立て方 |
+|---|---|---|---|
+| 数学A | suuA/07_gakunenmatsu_slide.html | Documents\kousa-slides\suuA\(slidesA_gakunen.js・confA_gakunen.js) | `npm run build:gakunen`(公開ファイルを直接上書き。2学期期末の `npm run build` とは別) |
+
+- 保存キーは `suuA-gakunen-all-pos`。
+- URL の最後に `#kataA`〜`#kataL` を付けると、その型の最初のスライドが開く(`#p番号` も使える)。目印の一覧は kousa-slides\suuA\CLAUDE.md。
+
 ## 注意
 - 数学Ⅱ・数学Aの build.js は、数学Ⅰの公開版(suu1/06_2gakki_kimatsu_slide.html)から
   CSS と操作のスクリプトを取り込む。数学Ⅰを作り直すと、数学Ⅱ・Aを次に組み立てたときにも変わる。
