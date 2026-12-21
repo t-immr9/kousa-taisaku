@@ -1,0 +1,83 @@
+/* 自己診断:見た目(科目に共通)。土台・キー・答え合わせの欄は毎日3分数学(daily-math/core/drill.css)と同じ */
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Noto Sans JP",sans-serif;color:#172033;background:linear-gradient(#eef2ff,#fff7ed);min-height:100vh}
+main{max-width:760px;margin:auto;padding:16px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:18px;box-shadow:0 8px 28px #0001}
+.tag{display:inline-block;padding:6px 11px;border-radius:999px;background:#e0e7ff;color:#3730a3;font-size:12px;font-weight:800}
+h1{margin:8px 0;font-size:22px}
+h2{font-size:17px;margin:18px 0 8px}
+.hide{display:none!important}
+.note{color:#64748b;font-size:13px;line-height:1.6}
+.warn{color:#b45309;background:#fffbeb;border:1px solid #fde68a;padding:8px;border-radius:9px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.tabs button{min-height:44px;border:0;border-radius:13px;background:#e2e8f0;font-weight:800;color:#334155}
+.tabs .on{background:#4f46e5;color:#fff}
+.action{width:100%;min-height:50px;border:0;border-radius:15px;background:#4f46e5;color:#fff;font-weight:900;font-size:16px;margin-top:10px}
+.action:disabled{opacity:.4}
+.link{background:none;border:0;color:#4f46e5;font-weight:800;font-size:14px;text-decoration:underline;cursor:pointer;padding:6px 2px}
+.sub{border:2px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:12px;padding:8px 14px;font-weight:800;margin:6px 0}
+
+/* 診断のマス */
+.qrow{margin:12px 0;padding-bottom:10px;border-bottom:1px dashed #e2e8f0}
+.qh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.allok{border:2px solid #a7f3d0;background:#ecfdf5;color:#047857;border-radius:10px;padding:5px 12px;font-weight:800}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.cells.pairs{grid-template-columns:repeat(4,minmax(0,1fr))!important}   /* (ア)(イ) の組が同じ段にそろうように */
+.cell{min-height:58px;border:2px solid #e2e8f0;background:#f8fafc;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;cursor:pointer}
+.cell small{font-size:12px;color:#64748b;font-weight:700}
+.cell span{font-size:24px;font-weight:900;line-height:1.1;min-height:26px}
+.cell.mo{border-color:#6ee7b7;background:#ecfdf5}.cell.mo span{color:#047857}
+.cell.mx{border-color:#fda4af;background:#fff1f2}.cell.mx span{color:#be123c}
+
+/* 結果 */
+.type{border:2px solid #e2e8f0;border-radius:16px;padding:12px 14px;margin:10px 0;background:#fff}
+.type.first{border-color:#f59e0b;background:#fffbeb}
+.first-tag{display:inline-block;background:#f59e0b;color:#fff;font-size:12px;font-weight:900;border-radius:999px;padding:3px 10px;margin-bottom:4px}
+.tname{font-size:17px}.tname b{display:inline-block;min-width:26px;text-align:center;background:#4f46e5;color:#fff;border-radius:7px;margin-right:6px}
+.tinfo{color:#475569;font-size:13px;margin:4px 0;line-height:1.5}
+.tbtn{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.tbtn .action{margin:6px 0 0;min-height:44px}
+.sbtn{display:inline-block;padding:11px 14px;border-radius:13px;background:#0f766e;color:#fff;font-weight:800;text-decoration:none;font-size:14px;margin-top:6px}
+.okbox{background:#ecfdf5;color:#047857;padding:12px;border-radius:13px;font-weight:800}
+.others{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.others button{border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:8px;text-align:left;font-size:13px;font-weight:700}
+.reset{margin-top:18px;width:100%;border:2px solid #fecdd3;background:#fff;color:#be123c;border-radius:13px;min-height:44px;font-weight:800}
+
+/* 類題 */
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.question{min-height:90px;display:flex;flex-direction:column;justify-content:center;padding:10px 2px;font-size:17px;font-weight:700;line-height:1.7;overflow-x:auto}
+.instruction{margin-top:6px;color:#64748b;font-size:13px;font-weight:700}
+.mixed{white-space:normal}
+.mixed .katex{font-size:1.08em}
+.nb{white-space:nowrap}
+.question,.instruction,.kai{font-variant-numeric:lining-nums}
+.box{border:2px solid #e2e8f0;background:#f8fafc;border-radius:16px;padding:8px 10px}
+.frow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-weight:700;font-size:16px}
+.fld{display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:44px;padding:0 8px;border:2px solid #cbd5e1;border-radius:11px;background:#fff;font:700 22px Georgia,serif;cursor:text}
+.fld.focus{border-color:#818cf8;box-shadow:0 0 0 4px #eef2ff}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+.keys button{min-height:43px;border:0;border-radius:11px;background:#f1f5f9;font-weight:800;font-size:17px}
+.keys button:active{background:#e0e7ff}
+.keys .wide{grid-column:1/-1}
+#choices{display:grid;gap:6px}
+.choice{display:flex;gap:12px;align-items:center;border:2px solid #e2e8f0;background:#f8fafc;border-radius:12px;padding:10px 14px;font-size:16px;text-align:left}
+.choice b{color:#4f46e5}
+.choice.on{border-color:#4f46e5;background:#eef2ff}
+.feedback{padding:12px;margin:10px 0;border-radius:13px;font-weight:800}
+.ok{background:#ecfdf5;color:#047857}
+.ng{background:#fff1f2;color:#be123c}
+.kai{margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;color:#172033;font-weight:500;font-size:15px;line-height:1.6}
+.kai>b{display:block;font-size:12px;color:#64748b;margin-bottom:4px}
+.kai>div{overflow-x:auto;overflow-y:hidden;margin:4px 0;padding:2px 0}
+.kai .katex{font-size:1.08em}
+.ansline{margin-top:8px!important;padding-top:6px!important;border-top:1px dashed #cbd5e1;font-weight:800;color:#be123c}
+.qfoot{display:flex;justify-content:space-between;margin-top:8px}
+@media(max-width:430px){main{padding:10px}.card{padding:14px}.cells{grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}}
+@media (orientation:landscape) and (min-width:700px){
+  main{max-width:1180px}
+  #quiz{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"head head" "question keys" "reveal keys" "form keys" "choices keys" "feedback keys" "action keys" "foot keys";column-gap:18px;align-items:start}
+  #quiz>.head{grid-area:head}#quiz>.question{grid-area:question}#quiz>#reveal{grid-area:reveal}#quiz>#form{grid-area:form}
+  #quiz>#choices{grid-area:choices}#quiz>#feedback{grid-area:feedback}#quiz>#action{grid-area:action}#quiz>.qfoot{grid-area:foot}
+  #quiz>#keys{grid-area:keys;margin:0;align-self:start;grid-row:2 / span 7}
+  .keys button{min-height:48px}
+}
